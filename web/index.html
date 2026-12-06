@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0C10">
+<link rel="icon" href="funke.ico">
+<title>Funke</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-theme="graphite">
+<canvas id="face" role="img" aria-label="Funke – ein kleiner Roboter, der auf deinen PC reagiert"></canvas>
+
+<div id="radial" class="radial" hidden>
+  <div class="radial-catch"></div>
+  <div class="radial-ring" role="menu" aria-label="Funke-Menü"></div>
+  <div class="radial-label" aria-hidden="true"></div>
+  <button class="sr-only" id="radial-back" type="button">Zurück</button>
+</div>
+
+<div class="nowplaying" id="nowplaying" aria-live="polite">
+  <span class="np-icon" aria-hidden="true">
+    <i></i><i></i><i></i>
+  </span>
+  <span class="np-text"><b id="np-title"></b><span id="np-artist"></span></span>
+</div>
+
+<button class="gear" id="gear" aria-label="Einstellungen">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+  </svg>
+  <span class="dot"></span>
+</button>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" aria-label="Einstellungen" aria-hidden="true">
+  <h1>Funke</h1>
+  <p class="status" id="status"></p>
+
+  <nav class="panel-nav panel-only" aria-label="Bereich" role="group">
+    <button id="navSettings" type="button" aria-pressed="true">Einstellungen</button>
+    <button id="navWork" type="button" aria-pressed="false">Arbeit</button>
+  </nav>
+
+  <div id="settingsView" class="panel-view">
+  <ul class="sources">
+    <li id="src-mouse"><span class="led"></span><span class="name"></span><span class="state"></span></li>
+    <li id="src-presence"><span class="led"></span><span class="name"></span><span class="state"></span></li>
+    <li id="src-spotify"><span class="led"></span><span class="name"></span><span class="state"></span></li>
+  </ul>
+
+  <p class="label desk-only" id="sizeLabel">Größe</p>
+  <div class="seg desk-only" role="group" aria-labelledby="sizeLabel" id="seg-size">
+    <button data-size="s">Klein</button>
+    <button data-size="m">Mittel</button>
+    <button data-size="l">Groß</button>
+  </div>
+
+  <p class="label gap-desk" id="themeLabel">Farbe</p>
+  <div class="seg" role="group" aria-labelledby="themeLabel" id="seg-theme">
+    <button data-theme="graphite"><span class="swatch"></span>Graphit</button>
+    <button data-theme="white"><span class="swatch"></span>Weiß</button>
+    <button data-theme="aurora"><span class="swatch"></span>Aurora</button>
+  </div>
+
+  <label class="label gap" for="costume">Kostüm</label>
+  <select id="costume" class="field">
+    <option value="auto">Automatisch</option>
+    <option value="none">Aus</option>
+    <option value="santa">Weihnachtsmütze</option>
+    <option value="party">Partyhut</option>
+    <option value="flower">Blüte</option>
+    <option value="bunny">Hasenohren</option>
+    <option value="sunglasses">Sonnenbrille</option>
+    <option value="pumpkin">Kürbismütze</option>
+  </select>
+
+  <label class="label gap" for="birthday">Geburtstag (optional)</label>
+  <div class="field-row">
+    <input type="date" id="birthday" class="field">
+    <button id="birthdayClear" type="button">Löschen</button>
+  </div>
+  <p class="hint">Bleibt auf diesem PC.</p>
+
+  <button class="switch-row" id="sound" role="switch" aria-checked="true">
+    <span class="switch-text"><b>Töne</b><span>Leise Piep- und Summlaute. Nachts und im Fokus fast still. Die Windows-Lautstärke gilt.</span></span>
+    <span class="switch" aria-hidden="true"></span>
+  </button>
+
+  <button class="switch-row" id="backdrop" role="switch" aria-checked="true">
+    <span class="switch-text"><b>Jahreszeit-Teilchen</b><span>Ein paar Schneeflocken, Blüten, Blätter oder Glühwürmchen um Funke – je nach Jahreszeit.</span></span>
+    <span class="switch" aria-hidden="true"></span>
+  </button>
+
+  <button class="switch-row" id="coach" role="switch" aria-checked="true">
+    <span class="switch-text"><b>Buddy-Hinweise</b><span>Erinnert sanft an Pausen, Trinken und Augenpausen.</span></span>
+    <span class="switch" aria-hidden="true"></span>
+  </button>
+  <label class="label gap" for="feierabend">Feierabend</label>
+  <input type="time" id="feierabend" class="field" value="18:00">
+
+  <p class="label gap" id="togetherLabel">Zusammen</p>
+  <div class="seg" role="group" aria-label="Fokus-Dauer" id="seg-focus">
+    <button data-min="15">15 min</button>
+    <button data-min="25">25 min</button>
+    <button data-min="50">50 min</button>
+  </div>
+  <div class="actions" role="group" aria-labelledby="togetherLabel">
+    <button id="breathe">Atem-Übung (1 min)</button>
+    <button id="focus" aria-pressed="false">Fokus starten</button>
+  </div>
+  <p class="hint">Ein Klick auf Funke beendet die Atem-Übung.</p>
+
+  <button class="switch-row desk-only" id="autostart" role="switch" aria-checked="false">
+    <span class="switch-text"><b>Mit Windows starten</b><span>Funke kommt nach dem Anmelden von selbst.</span></span>
+    <span class="switch" aria-hidden="true"></span>
+  </button>
+  <div class="actions desk-only end">
+    <button id="hideFunke">Funke ausblenden</button>
+    <button id="quit">Beenden</button>
+  </div>
+  <p class="hint desk-only">Rechtsklick auf Funke öffnet das Ringmenü, Rechtsklick aufs Tray-Symbol das Menü.</p>
+
+  <button class="done" id="done">Fertig</button>
+  </div>
+
+  <section id="workView" class="panel-view panel-only" aria-labelledby="workTitle" hidden>
+    <h2 id="workTitle">Aufgaben &amp; Notizen</h2>
+    <p class="hint">Bleibt auf diesem PC. Funke wertet deine Einträge nicht aus. Schnell öffnen: Strg+Alt+Leertaste.</p>
+    <p id="workMessage" class="work-message" role="status" aria-live="polite"></p>
+
+    <form id="taskForm" class="work-form">
+      <label class="label" for="taskText">Aufgabe</label>
+      <input id="taskText" class="field" type="text" maxlength="500" required placeholder="Was möchtest du erledigen?">
+      <label class="label gap" for="taskReminder">Einmal erinnern (optional)</label>
+      <input id="taskReminder" class="field" type="datetime-local">
+      <div class="actions">
+        <button id="taskSave" type="submit">Aufgabe hinzufügen</button>
+        <button id="taskCancel" type="button" hidden>Abbrechen</button>
+      </div>
+    </form>
+
+    <h3 class="work-heading">Aufgaben</h3>
+    <ul id="taskList" class="work-list" aria-live="polite"></ul>
+    <p id="taskEmpty" class="hint">Noch keine Aufgaben.</p>
+
+    <form id="noteForm" class="work-form">
+      <label class="label" for="noteText">Notiz</label>
+      <textarea id="noteText" class="field work-note-input" maxlength="10000" required placeholder="Gedanke festhalten …"></textarea>
+      <div class="actions">
+        <button id="noteSave" type="submit">Notiz festhalten</button>
+        <button id="noteCancel" type="button" hidden>Abbrechen</button>
+      </div>
+    </form>
+
+    <h3 class="work-heading">Notizen</h3>
+    <ul id="noteList" class="work-list"></ul>
+    <p id="noteEmpty" class="hint">Noch keine Notizen.</p>
+  </section>
+</section>
+
+<script type="module">
+  // ?panel = Einstellungsfenster (nur das Sheet), sonst Funke selbst
+  if (new URLSearchParams(location.search).has('panel')) import('./js/panel.js').then((m) => m.startPanel());
+  else import('./js/main.js');
+</script>
+</body>
+</html>
